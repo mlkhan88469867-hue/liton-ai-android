@@ -1,42 +1,3 @@
-
-<!DOCTYPE html>
-<html lang="bn">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Liton AI</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif;padding:20px}
-header{display:flex;align-items:center;gap:12px}
-.logo{background:#2563eb;padding:13px;border-radius:14px;font-size:23px}
-h2{margin:0} small{color:#aab6c8}
-h1{margin-top:38px}
-p{color:#aab6c8}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:25px}
-.item{background:#1e293b;padding:22px 12px;border-radius:16px;text-align:center;font-size:17px}
-.item span{display:block;font-size:28px;margin-bottom:10px}
-footer{position:fixed;bottom:0;left:0;right:0;background:#1e293b;padding:18px;text-align:center;color:#cbd5e1}
-</style>
-</head>
-<body>
-<header>
-<div class="logo">✦</div>
-<div><h2>Liton AI</h2><small>Your Personal AI Assistant</small></div>
-</header>
-<h1>হ্যালো! 👋</h1>
-<p>আজ কীভাবে তোমাকে সাহায্য করতে পারি?</p>
-<div class="grid">
-<div class="item"><span>💬</span>চ্যাট</div>
-<div class="item"><span>🖼️</span>ছবি তৈরি</div>
-<div class="item"><span>🎬</span>ভিডিও তৈরি</div>
-<div class="item"><span>🎙️</span>ভয়েস চ্যাট</div>
-<div class="item"><span>📚</span>চ্যাট ইতিহাস</div>
-<div class="item"><span>⚙️</span>সেটিংস</div>
-</div>
-<footer>Home　　 Chat　　 Create　　 Settings</footer>
-</body>
-</html>
 import streamlit as st
 from google import genai
 from huggingface_hub import InferenceClient
@@ -47,7 +8,6 @@ from moviepy.editor import ImageClip, AudioFileClip, concatenate_videoclips
 st.set_page_config(page_title="Liton AI - All-in-One", page_icon="🚀", layout="wide")
 st.title("🚀 Liton AI - আপনার পার্সোনাল AI অ্যাসিস্ট্যান্ট ও ভিডিও মেকার")
 
-# সাইডবারে ফ্রি API Key ইনপুট
 gemini_key = st.sidebar.text_input("Google Gemini API Key", type="password")
 hf_token = st.sidebar.text_input("Hugging Face Token", type="password")
 
@@ -55,13 +15,11 @@ async def generate_audio(text, voice, output_file):
     communicate = edge_tts.Communicate(text, voice)
     await communicate.save(output_file)
 
-# ৪টি আলাদা কাজের জন্য ৪টি ট্যাব
 tab1, tab2, tab3, tab4 = st.tabs(["🤖 সব কাজের AI Agent", "🎬 Text to Video", "🎨 Text to Image", "🎙️ Text to Voice"])
 
-# ট্যাব ১: AI Agent (চ্যাট, লেখালেখি, আইডিয়া)
 with tab1:
     st.subheader("আপনার যা প্রয়োজন তা লিখুন")
-    user_task = st.text_area("কাজের নির্দেশ দিন (যেমন: একটি বিজনেস ইমেইল লিখুন, বা যেকোনো প্রশ্ন করুন)")
+    user_task = st.text_area("কাজের নির্দেশ দিন")
     if st.button("কাজটি করুন", key="btn_agent"):
         if not gemini_key or not user_task:
             st.error("দয়া করে সাইডবারে Gemini API Key এবং নিচে আপনার নির্দেশ দিন।")
@@ -71,7 +29,6 @@ with tab1:
                 res = client.models.generate_content(model="gemini-2.5-flash", contents=user_task)
                 st.markdown(res.text)
 
-# ট্যাব ২: Text to Video
 with tab2:
     st.subheader("টেক্সট থেকে অটোমেটিক ভিডিও তৈরি")
     topic = st.text_input("ভিডিওর বিষয় লিখুন", placeholder="যেমন: সফল হওয়ার ৩টি উপায়")
@@ -109,10 +66,9 @@ with tab2:
                 with open("liton_video.mp4", "rb") as f:
                     st.download_button("ভিডিও ডাউনলোড করুন", f, file_name="liton_ai_video.mp4")
 
-# ট্যাব ৩: Text to Image
 with tab3:
     st.subheader("টেক্সট থেকে ছবি তৈরি")
-    img_prompt = st.text_input("কী ধরনের ছবি চান ইংরেজিতে লিখুন", placeholder="A futuristic flying car in Dhaka city, 4k realistic")
+    img_prompt = st.text_input("কী ধরনের ছবি চান ইংরেজিতে লিখুন", placeholder="A futuristic flying car, 4k realistic")
     if st.button("ছবি তৈরি করুন", key="btn_img"):
         if not hf_token or not img_prompt:
             st.error("Hugging Face Token এবং ছবির বর্ণনা দিন।")
@@ -125,7 +81,6 @@ with tab3:
                 with open("generated.png", "rb") as f:
                     st.download_button("ছবি ডাউনলোড করুন", f, file_name="liton_ai_image.png")
 
-# ট্যাব ৪: Text to Voice
 with tab4:
     st.subheader("লেখা থেকে ভয়েস তৈরি")
     tts_text = st.text_area("যে লেখাটি অডিও করতে চান তা লিখুন")
