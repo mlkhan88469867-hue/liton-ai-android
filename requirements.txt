@@ -1,0 +1,6 @@
+streamlit
+google-genai
+edge-tts
+huggingface_hub
+moviepy==1.0.3
+Pillow
